@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CosmoMiner: ore, refining and the player economy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Serif+4:wght@400;600&family=Orbitron:wght@700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&display=swap');
+:root{
+  color-scheme:dark;
+  --bg:#090d13;--panel:#101720;--panel2:#131e29;--panel3:#0c131b;
+  --ink:#e4ebf2;--muted:#91a0ae;--line:#2a3948;--line-soft:#1d2a36;
+  --accent:#8ac8d4;--accent-soft:#142831;--warning:#d7b77c;
+  --max:1160px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.78 Nunito,system-ui,sans-serif}
+.page{max-width:var(--max);margin:0 auto;padding:48px 28px 80px}
+header{padding:0 0 25px;margin-bottom:28px;border-bottom:1px solid var(--line)}
+.eyebrow,.meta,.code,th,.toc a,.tier,.tag,.formula{font-family:'DM Mono',monospace}
+.eyebrow{color:var(--accent);font-size:10px;text-transform:uppercase;letter-spacing:.14em}
+h1,h2,h3{font-family:'Bricolage Grotesque',Nunito,sans-serif}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.08;letter-spacing:-.04em;margin:12px 0}
+.lead{font-size:18px;line-height:1.78;color:#c2ced8;max-width:900px;margin:18px 0 0}
+.meta{font-size:13px;letter-spacing:.015em;color:#d9e8f0;margin-top:0}
+.prototype-banner{margin:18px 0 0;padding:20px 22px;background:#14232d;border:1px solid #426071;border-left:4px solid var(--accent);color:#e2f0f4;font:600 21px/1.55 'Bricolage Grotesque',Nunito,sans-serif;box-shadow:0 8px 28px #0003}
+.warning{display:flex;gap:13px;align-items:flex-start;background:#211d16;border:1px solid #665333;border-left:3px solid var(--warning);padding:14px 16px;margin-top:22px;color:#e2d3b4}
+.warning strong{display:block;font:11px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;color:#f0cf8f;margin-bottom:3px}
+.warning p{margin:0;font-size:15px;line-height:1.7}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px;align-items:start}
+.toc{position:sticky;top:20px;background:rgba(13,20,29,.96);border:1px solid var(--line);padding:15px 16px;max-height:calc(100vh - 40px);overflow:auto;box-shadow:0 12px 32px #0005}
+.toc strong{display:block;font:12px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;color:var(--ink)}
+.toc a{display:block;color:var(--muted);text-decoration:none;font-size:12px;padding:5px 0;border-bottom:1px solid #1b2732}
+.toc a:last-child{border-bottom:0}
+.toc a:hover{color:var(--accent)}
+article{min-width:0}
+section{
+  position:relative;background-color:var(--panel);border:1px solid var(--line);
+  padding:26px 29px;margin:0 0 14px;scroll-margin-top:20px;
+  background-image:linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px);
+  background-size:24px 24px;
+  box-shadow:inset 0 1px 0 #ffffff08,0 8px 24px #0002;
+}
+section:before{display:none}
+h2{font-size:28px;line-height:1.2;letter-spacing:-.025em;margin:0 0 14px}
+h3{font-size:20px;line-height:1.3;margin:24px 0 8px;color:#d7e3ec}
+p{margin:9px 0 14px}
+p:last-child{margin-bottom:0}
+ul,ol{padding-left:22px;margin:9px 0 15px}
+li{padding-left:3px;margin:5px 0}
+table{width:100%;border-collapse:collapse;margin:16px 0 19px;font-size:15px;line-height:1.55;background:#0d141caa}
+th{text-align:left;color:#9babb9;font-size:11px;font-weight:400;letter-spacing:.07em;text-transform:uppercase;background:#17222d}
+th,td{padding:10px 11px;border:1px solid var(--line-soft);vertical-align:top}
+tr:last-child td{border-bottom:1px solid var(--line-soft)}
+.note{background:#13242b;border:1px solid #29434b;border-left:3px solid var(--accent);padding:13px 15px;margin:17px 0;color:#c5d5dc}
+.caution{background:#211d16;border:1px solid #55452d;border-left:3px solid var(--warning);padding:13px 15px;margin:17px 0;color:#e2d3b4}
+.small{font-size:14px;color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.flow div{background:#121f2a;border:1px solid #2a3a49;padding:14px;font-size:14px;font-weight:800}
+.flow span{display:block;color:var(--muted);font-weight:500;margin-top:4px;font-size:13px}
+.formula{font-size:14px;background:#0b121a;border:1px solid var(--line);padding:13px 15px;overflow-wrap:anywhere;margin:12px 0;color:#b9dce3}
+.tag{display:inline-block;background:#17232e;color:var(--accent);font-size:12px;padding:3px 7px;border:1px solid #304654;margin-right:5px}
+.tier{display:inline-block;font-size:12px;letter-spacing:.025em;white-space:nowrap;padding:3px 7px;border:1px solid currentColor;background:#ffffff08}
+.common{color:#a8b2bc}.uncommon{color:#83c9b1}.rare{color:#79b8ee}
+.very-rare{color:#b39af5}.extremely-rare{color:#f0c77c;text-shadow:0 0 8px #e8b85a55;box-shadow:0 0 9px #e8b85a20,inset 0 0 8px #e8b85a12}
+.grade-standard{color:#a8b2bc}.grade-high{color:#83c9b1}.grade-premium{color:#79b8ee}
+.grade-pristine{color:#e0c1ff;text-shadow:0 0 8px #b68aff55;box-shadow:0 0 9px #b68aff20}
+footer{color:var(--muted);font-size:13px;padding:12px 2px}
+@media(max-width:780px){
+ .page{padding:28px 14px 55px}.layout{grid-template-columns:1fr;gap:14px}
+ .toc{position:relative;top:auto;max-height:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+ .toc strong{grid-column:1/-1}
+ section{padding:21px 17px}
+ .flow{grid-template-columns:repeat(2,1fr)}
+ table{display:block;overflow-x:auto;white-space:normal}
+}
+
+:root{--bg:#171b1c;--panel:#1f2425;--ink:#e9e6de;--muted:#a3a89f;--line:#3a4142;--line-soft:#2d3334;--accent:#242AFF}
+body{font:17px/1.7 'Source Serif 4',Georgia,serif}
+h1,h2,h3,.toc strong,th,.flow div{font-family:'Barlow Condensed','Arial Narrow',sans-serif;text-transform:none;letter-spacing:0}
+h1{font-size:clamp(40px,7vw,68px);line-height:1}h2{font-size:34px}h3{font-size:23px;color:var(--ink)}
+.lead{color:var(--ink)}
+.prototype-banner{background:none;border:0;border-left:3px solid var(--accent);box-shadow:none;padding:2px 16px;font:italic 18px/1.6 'Source Serif 4',serif;color:var(--muted)}
+.warning,.note,.caution{background:var(--panel);border:0;border-radius:4px}.warning strong{font:600 17px 'Barlow Condensed',sans-serif;text-transform:none}
+section{background:none;border:0;border-top:1px solid var(--line);box-shadow:none;padding:34px 0 26px;margin:0}
+.toc{background:none;border:0;box-shadow:none;padding:34px 0}.toc a{font:14px/1.4 'Source Serif 4',serif;border:0}
+.layout{gap:44px}
+table{background:none}th{background:none;font-size:16px}th,td{border:0;border-bottom:1px solid var(--line-soft)}
+.tier,.tag{font-family:'Source Serif 4',serif;border:0;background:none;box-shadow:none!important;text-shadow:none!important;padding:0;font-weight:600}
+.formula{background:var(--panel);border:0;color:var(--ink);font-family:ui-monospace,monospace}
+.flow{display:flex;flex-wrap:wrap;gap:10px 30px;counter-reset:s}
+.flow div{counter-increment:s;position:relative;flex:1 0 calc(25% - 30px);background:var(--panel);border:0;border-top:3px solid var(--accent);padding:10px 12px;font-size:19px;line-height:1.2}
+.flow div:before{content:counter(s) ". "}.flow div:not(:last-child):after{content:"→";position:absolute;right:-24px;top:30%;color:var(--accent)}
+.flow span{font:14px/1.4 'Source Serif 4',serif}
+figure{margin:18px 0;font-size:15px}.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:10px 0}.row>span{width:96px}
+.row .meter,.row .stack{flex:1;min-width:140px}.row small{width:125px;color:var(--muted)}.row em{width:48px}
+.meter,.stack{height:12px;background:var(--line-soft);border-radius:2px;overflow:hidden}.meter b{display:block;height:100%}
+.stack{display:flex;margin-top:6px}.stack i{height:100%}
+td.bar .meter{display:inline-block;width:75%;margin-right:10px}em{font-style:normal}
+.key{display:inline-block;margin-right:16px}.key:before{content:"";display:inline-block;width:10px;height:10px;background:var(--c);margin-right:6px}
+.arrow{color:var(--muted);margin-left:108px}
+.pips{display:flex;gap:3px;margin-top:6px}.pips *{width:16px;height:7px;background:var(--line)}.pips b{background:var(--accent)}
+@media(max-width:780px){.layout{gap:8px}.flow{flex-direction:column;gap:24px}.flow div{flex:none}.flow div:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-27px}}
+
+.adapt{margin-top:18px;color:var(--muted);font-size:15px}.adapt b{color:var(--accent)}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+.prototype-banner{position:relative;margin-top:26px;padding:22px 24px;border:3px solid transparent;border-radius:8px;font:600 23px/1.45 'Source Serif 4',serif;color:var(--ink);background:linear-gradient(var(--panel),var(--panel)) padding-box,conic-gradient(from var(--a),#242AFF,#3a4142 30%,#7fb4c4 55%,#3a4142 80%,#242AFF) border-box;animation:spin 2.5s ease-in-out 2,glow 2.5s ease-in-out 2}
+@keyframes spin{to{--a:360deg}}@keyframes glow{50%{box-shadow:0 0 28px #242AFF55}}
+.meter b,.stack{transition:clip-path 1s ease-out}.wait b,.wait.stack{clip-path:inset(0 100% 0 0)}
+
+.toc a{transition:padding .2s,color .2s}.toc a:hover{padding-left:6px}
+tbody tr{transition:background .2s}tbody tr:hover{background:var(--panel)}
+button{font:inherit;font-size:15px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:5px 12px;cursor:pointer;transition:border-color .2s}button:hover{border-color:var(--accent)}
+#calc label{display:grid;grid-template-columns:150px 1fr 80px;gap:12px;font-size:15px;margin:6px 0}input{accent-color:var(--accent);min-width:0}
+.result{background:var(--panel);padding:14px 16px;margin-top:14px;border-left:3px solid var(--accent)}.result strong{font:700 30px 'Barlow Condensed',sans-serif;display:block}
+@media(max-width:500px){#calc label{grid-template-columns:105px 1fr 65px}}
+@media(prefers-reduced-motion:reduce){*,*:after{animation:none!important;transition:none!important}}
+.mine{border-left:3px solid var(--accent);padding:4px 20px;margin:34px 0;font-style:italic}.mine h2{font-style:normal}.mine small{color:var(--muted);font-style:normal}
+.rocks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;align-items:start}
+.rocks details{background:var(--panel);border:1px solid var(--line);border-radius:14px 26px 18px 30px;padding:16px;transition:border-color .2s}.rocks details:hover,.rocks details[open]{border-color:var(--accent)}
+.rocks summary{cursor:pointer;list-style:none}.rocks summary>*{display:flex;margin:6px 0}.rocks summary span{color:var(--accent)}
+@media(max-width:600px){.rocks{grid-template-columns:1fr}}
+header{display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:40px;align-content:start}header>*{grid-column:1}
+header>.author{grid-column:2;grid-row:1/span 4;align-self:start;text-align:center;font-style:normal;padding:26px 20px;border-radius:20px;border:1px solid #2f6fae;background:linear-gradient(160deg,#173a63,#101f36 60%,#0d1626);box-shadow:0 10px 30px #0006;transition:translate .3s,box-shadow .3s,border-color .3s}
+header>.author:hover,header>.author:focus-within{translate:0 -6px;border-color:#242AFF;box-shadow:0 18px 40px #0008,0 0 30px #242AFF66}
+.author img{border-radius:50%;object-fit:cover;background:#dce6ee;border:3px solid #242AFF;box-shadow:0 0 20px #242AFF77;transition:scale .3s}.author:hover img{scale:1.07}
+.author p{margin:0}.author .by{font-size:14px;color:#9fc4e6;margin-top:10px}
+.author strong,.sig{font-family:Orbitron,'Barlow Condensed',sans-serif;color:#e4f5ff;text-shadow:0 0 8px #242AFF,0 0 18px #242AFF99}.author strong{font-size:22px}
+.author h2{font-size:18px;text-align:left;color:#9fd2ff;margin:20px 0 8px;padding-top:12px;border-top:1px solid #242AFF33}
+.author ul{list-style:none;margin:0;padding:0;text-align:left;font-size:14px}.author li{display:flex;justify-content:space-between;gap:8px;padding:5px 0;margin:0}
+.author em{font-size:12px;padding:0 8px;border-radius:99px;background:#242AFF26;color:#bfe3ff;align-self:center}
+.author nav{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:14px}
+.author a{display:flex;justify-content:space-between;padding:6px 11px;border-radius:10px;background:#ffffff0d;border:1px solid #242AFF33;color:#d6eeff;text-decoration:none;transition:background .2s,translate .2s}
+.author a:hover,.author a:focus-visible{background:#2f8fe05c;translate:0 -2px}
+@media(max-width:860px){header{display:block}header>.author{margin-top:22px}}
+body::after{content:"";position:fixed;inset:0;border:8px solid #2b2e31;pointer-events:none;z-index:50}
+.rail{position:fixed;left:18px;top:50%;translate:-12px -50%;display:flex;flex-direction:column-reverse;align-items:center;gap:6px;opacity:0;visibility:hidden;transition:.35s;z-index:40}
+.rail.show{opacity:1;visibility:visible;translate:0 -50%}
+.rail a{writing-mode:vertical-rl;rotate:180deg;font-size:13px;line-height:1;padding:10px 6px;border:1px solid transparent;border-radius:6px;color:var(--muted);text-decoration:none;transition:background .2s,color .2s}
+.rail .who{font:700 13px Orbitron,sans-serif;color:#d9f0ff;text-shadow:0 0 8px #242AFF}
+@media(min-width:781px){.page{padding-left:64px;padding-right:40px}}
+@media(max-width:780px){.rail{display:none}body::after{border-width:4px}}
+.author a[href*="roblox"]:is(:hover,:focus-visible),.rail a[href*="roblox"]:is(:hover,:focus-visible){background:#e2231a;color:#fff;border-color:#e2231a}
+.author a[href*="github"]:is(:hover,:focus-visible),.rail a[href*="github"]:is(:hover,:focus-visible){background:#f0f6fc;color:#0d1117;border-color:#f0f6fc}
+.author a[href*="reddit"]:is(:hover,:focus-visible),.rail a[href*="reddit"]:is(:hover,:focus-visible){background:#ff4500;color:#fff;border-color:#ff4500}
+.author a[href*="spotify"]:is(:hover,:focus-visible),.rail a[href*="spotify"]:is(:hover,:focus-visible){background:#1db954;color:#06140b;border-color:#1db954}
+.author a[href*="x.com"]:is(:hover,:focus-visible),.rail a[href*="x.com"]:is(:hover,:focus-visible){background:#000;color:#fff;border-color:#fff}
+.author a[href*="youtube"]:is(:hover,:focus-visible),.rail a[href*="youtube"]:is(:hover,:focus-visible){background:#ff0000;color:#fff;border-color:#ff0000}
+:root{--bg:#000;--panel:#0b0d0e;--line:#262b2d;--line-soft:#1b1f21}html,body{background:#000}
+.rail{left:auto;right:18px;translate:12px -50%}.rail.show{translate:0 -50%}
+@media(min-width:781px){.page{padding-left:40px;padding-right:64px}}
+*,*::before,*::after{border-radius:0!important}
+.scans{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
+.scan{margin:0;background:#04090d;border:1px solid #2c5a70;display:flex;flex-direction:column;font:13px/1.5 ui-monospace,monospace;color:#cfeaf5}
+.scan figcaption{display:flex;justify-content:space-between;padding:8px 12px;background:#0d2230;border-bottom:1px solid #2c5a70}
+.sb{display:grid;grid-template-columns:90px minmax(0,1fr);gap:12px;padding:12px;align-items:start;flex:1}.scan svg{width:100%}.scan text{fill:#8fb8ca;font-size:9px}
+.kv,.sl{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px}.kv span,.sl span{color:#8fb8ca}.sl span{width:66px}.sl i{flex:1;height:7px;background:#14242e}.sl b{display:block;height:100%}.sl em{width:34px;text-align:right}
+.scan p{margin:0;padding:8px 12px;border-top:1px solid #1d3b4a;color:#242AFF}
+.barge{margin-top:14px;border-color:#242AFF}.tot{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:1px;background:#1d3b4a}.tot div{background:#04090d;padding:10px 12px}.tot span{display:block;color:#8fb8ca}.tot b{font-size:22px}
+.list summary{display:grid;grid-template-columns:1fr 70px 70px;gap:8px;padding:9px 12px;border-top:1px solid #1d3b4a;cursor:pointer;text-align:right}.list summary b{text-align:left}.list summary b::before{content:"+ ";color:#242AFF}.list [open] summary b::before{content:"− "}.list summary:hover,.list [open] summary{background:#0d2230}.list .scan p,.list p{border:0;margin:0;color:#cfeaf5;background:#0a1822}
+.open{border:1px solid var(--warning);background:var(--panel);padding:20px 24px;margin:26px 0}.open h2{color:var(--warning)}
+.mins{padding:10px 12px;border-top:1px solid #1d3b4a}.mins>span{display:block;color:#8fb8ca;margin-bottom:6px}.mins .sl span{width:80px}.flt{display:block;padding:9px 12px;border-top:1px solid #1d3b4a;cursor:pointer}.barge:has(.flt input:checked) .low{display:none}
+.scan small{display:block;padding:6px 12px;border-top:1px solid #1d3b4a;color:#8fb8ca;font-style:italic}
+.barge{max-width:440px}.stat{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:7px 12px;border-bottom:1px solid #1d3b4a}.barge .list summary{padding:4px 12px}.barge .flt,.barge p,.barge small,details.mins{padding:5px 12px}details.mins{border-top:1px solid #1d3b4a}details.mins summary{cursor:pointer}
+.ticks .yes{color:#83c9b1}.ticks .part{color:#242AFF}.ticks .no{color:#c8785a}
+.fix{display:block;color:#8b9094;font-size:15px}
+.author li.main{font-weight:600;color:#fff;background:#242AFF24;border-left:3px solid #242AFF;padding:7px 8px;margin-bottom:5px}
+body,h1,h2,h3,th,button,.toc a,.toc strong,.flow div,.flow span,.prototype-banner,.result strong,.warning strong{font-family:'Bricolage Grotesque',system-ui,sans-serif}
+section{border-top:2px dotted rgba(233,230,222,.55)}
+body{background:transparent}#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}
+#progress{position:fixed;left:0;top:0;height:3px;width:100%;background:#242AFF;transform-origin:left;transform:scaleX(0);z-index:60}
+.sweep{transform-origin:50px 50px;animation:sweep 3.5s linear infinite}@keyframes sweep{to{transform:rotate(360deg)}}
+.draw{stroke-dasharray:1;transition:stroke-dashoffset 2s ease-out}.wait-line{stroke-dashoffset:1}
+@media(prefers-reduced-motion:reduce){.wait-line{stroke-dashoffset:0}.sweep{display:none}}
+.toc a:hover,.adapt b,.scan p,.list summary b::before,.author a,.open h2{color:#8a8eff}
+.ticks .part{color:#e0a458}
+</style>
+</head>
+<body>
+<nav class="rail" aria-label="Author"><a class="who" href="#top">8VertexDev</a><a href="https://www.roblox.com/users/11613272006/profile" target="_blank" rel="noopener noreferrer">Roblox</a><a href="https://github.com/8VertexDev" target="_blank" rel="noopener noreferrer">GitHub</a><a href="https://www.reddit.com/user/8VertexDev/" target="_blank" rel="noopener noreferrer">Reddit</a><a href="https://open.spotify.com/user/t5d519ncicipa04sz23igq2cl" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://x.com/8VertexDev" target="_blank" rel="noopener noreferrer">X</a><a href="https://www.youtube.com/channel/UCshuEyoO2BAsjjKhZOh8hzw" target="_blank" rel="noopener noreferrer">YouTube</a></nav>
+<div class="page" id="top">
+<header>
+  <h1>CosmoMiner: ore, refining and the player economy</h1>
+  <p class="lead">An open resource for anyone designing a mining and resource economy. It is built around prospecting, extraction, refining, manufacturing and player trading. Deposits should be worth investigating and mined materials to have more than one useful purpose.</p>
+  <div class="warning"><div><strong>Balance note</strong><p>All quantities, percentages, prices, recovery rates and recipes in this document are illustrative ideas. Treat them as starting points, then test and tune them for your own game.</p></div></div>
+  <div class="prototype-banner"><span>This is a slightly modified and generalised snippet from an earlier version of my own game plan document for my game <b class="sig">CosmoMiner</b> (currently in early development). Take the ideas, change them and adapt them.</span></div>
+<aside class="author"><img src="data:image/png;base64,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" alt="8VertexDev profile picture" width="96" height="96"><p class="by">Author</p><p><strong>8VertexDev</strong></p>
+<h2>Skills</h2><ul><li class="main">Game systems design<em>Main</em></li><li class="main">Web design (HTML &amp; CSS)<em>Main</em></li><li>Godot development<em>Experienced</em></li><li>Roblox development<em>Beginner</em></li><li>UI/UX development</li><li>Lore writing</li><li>Worldbuilding</li></ul><h2>Find me</h2><nav aria-label="Author links"><a href="https://www.roblox.com/users/11613272006/profile" target="_blank" rel="noopener noreferrer">Roblox<span aria-hidden="true">↗</span></a><a href="https://github.com/8VertexDev" target="_blank" rel="noopener noreferrer">GitHub<span aria-hidden="true">↗</span></a><a href="https://www.reddit.com/user/8VertexDev/" target="_blank" rel="noopener noreferrer">Reddit<span aria-hidden="true">↗</span></a><a href="https://open.spotify.com/user/t5d519ncicipa04sz23igq2cl" target="_blank" rel="noopener noreferrer">Spotify<span aria-hidden="true">↗</span></a><a href="https://x.com/8VertexDev" target="_blank" rel="noopener noreferrer">X<span aria-hidden="true">↗</span></a><a href="https://www.youtube.com/channel/UCshuEyoO2BAsjjKhZOh8hzw" target="_blank" rel="noopener noreferrer">YouTube<span aria-hidden="true">↗</span></a></nav></aside>
+</header>
+
+<div class="layout">
+<nav class="toc">
+  <strong>On this page</strong>
+  <a href="#overview">1. Overall loop</a>
+  <a href="#ores">2. Ore types and rarity</a>
+  <a href="#composition">3. Mineral composition RNG</a>
+  <a href="#scanning">4. Scanning and discovery</a>
+  <a href="#mining">5. Mining progression</a>
+  <a href="#cargo">6. Cargo holds</a>
+  <a href="#refining">7. Refining</a>
+  <a href="#skills">8. Player skills</a>
+  <a href="#manufacturing">9. Manufacturing</a>
+  <a href="#market">10. Player market</a>
+  <a href="#economy">11. Economy and balance</a>
+  <a href="#journey">12. First trips</a>
+  <a href="#calculator">13. Deposit calculator</a>
+  <a href="#extras">14. Extra gameplay ideas</a>
+  <a href="#open-problems">Open fallacies</a>
+</nav>
+
+<article>
+<aside class="mine"><h2>A note from me</h2>
+<p>I planned this because I wanted an asteroid to be worth a second look, and mined materials to be good for more than selling.</p>
+<p>What I’m least sure about is the balance, especially how long the first upgrade should take. If I revisited it now, I’d test one full mining trip before adding anything else.</p>
+</aside>
+
+<section id="overview">
+<h2>1. The overall gameplay loop</h2>
+<p>Mining does not have to end when an asteroid breaks. The interesting part is the chain of decisions that follows: which asteroid is worth mining, how much cargo space to spend on it, whether to refine it, and whether the resulting minerals are more useful as money or as materials for the next ship upgrade.</p>
+<p>The core loop:</p>
+<div class="flow">
+  <div>Find an asteroid<span>Travel and explore a field</span></div>
+  <div>Scan its contents<span>Identify ore and composition</span></div>
+  <div>Mine and collect<span>Use the ship's mining equipment</span></div>
+  <div>Store the ore<span>It goes into that ship's hold</span></div>
+  <div>Return to a station<span>Unload or process the cargo</span></div>
+  <div>Refine the ore<span>Recover usable minerals</span></div>
+  <div>Choose what to do<span>Sell, trade or manufacture</span></div>
+  <div>Upgrade and expand<span>Reach better mining areas</span></div>
+</div>
+<p>There are two equally valid ways to progress. Players can mine, refine and sell materials to earn credits, or keep those materials and use them to manufacture equipment and ships. Trading on the player market remains optional, with manufacturing providing another route to progress. In a smaller game, scanning could merge into mining and the loop would still hold.</p>
+</section>
+
+<section id="ores">
+<h2>2. Predefined ore types and rarity</h2>
+<p>Ore types come from a fixed, named catalogue instead of generic resource drops. Each ore type can have its own possible minerals, rarity, usual locations, mining difficulty and industrial uses. The actual mineral percentages can vary from asteroid to asteroid, as the next section explains.</p>
+<p>A first version could use eight example ores across five rarity levels:</p>
+<table>
+<thead><tr><th>Ore type</th><th>Rarity</th><th>Possible main minerals</th><th>What it is used for</th></tr></thead>
+<tbody>
+<tr><td>Ferrite Ore</td><td><span class="tier common">Common</span></td><td>Iron, nickel, chromium</td><td>Basic hulls, frames and structural parts</td></tr>
+<tr><td>Silicate Ore</td><td><span class="tier common">Common</span></td><td>Silicon, aluminium, oxygen-bearing compounds</td><td>Ceramics, insulation and electronics</td></tr>
+<tr><td>Copperite Ore</td><td><span class="tier uncommon">Uncommon</span></td><td>Copper, zinc, nickel</td><td>Wiring, power systems and electronics</td></tr>
+<tr><td>Titanite Ore</td><td><span class="tier uncommon">Uncommon</span></td><td>Titanium, iron, vanadium</td><td>Lightweight hulls and armour</td></tr>
+<tr><td>Cobaltite Ore</td><td><span class="tier rare">Rare</span></td><td>Cobalt, nickel, copper</td><td>Power cells and advanced machinery</td></tr>
+<tr><td>Iridium Ore</td><td><span class="tier rare">Rare</span></td><td>Iridium, platinum-group minerals</td><td>Precision components and high-performance systems</td></tr>
+<tr><td>Aetherite Ore</td><td><span class="tier very-rare">Very rare</span></td><td>Aetherium, iridium, platinum</td><td>Advanced propulsion and experimental equipment</td></tr>
+<tr><td>Void Crystal Ore</td><td><span class="tier extremely-rare">Extremely rare</span></td><td>Void crystal and other unusual trace materials</td><td>Late-game technology and specialised ship systems</td></tr>
+</tbody>
+</table>
+<p>These names and materials are examples for the game's setting. The useful distinction is that every ore has a defined mineral pool and a reason to exist in the crafting system.</p>
+<h3>Ore rarity and mineral rarity are separate</h3>
+<p>Ore rarity controls how often that type of asteroid appears. Mineral rarity controls how likely a particular mineral is to occur inside eligible ores, and how much of it is present. A common Ferrite asteroid might contain a tiny amount of a rare secondary mineral. That can be unusual, but possible if its ore definition allows it.</p>
+<table>
+<thead><tr><th>Rarity</th><th>Example share of generated deposits</th></tr></thead>
+<tbody>
+<tr><td><span class="tier common">Common</span></td><td class="bar"><div class="meter"><b style="width:55%;background:#a8b2bc"></b></div><em>55%</em></td></tr><tr><td><span class="tier uncommon">Uncommon</span></td><td class="bar"><div class="meter"><b style="width:27%;background:#83c9b1"></b></div><em>27%</em></td></tr><tr><td><span class="tier rare">Rare</span></td><td class="bar"><div class="meter"><b style="width:13%;background:#79b8ee"></b></div><em>13%</em></td></tr><tr><td><span class="tier very-rare">Very rare</span></td><td class="bar"><div class="meter"><b style="width:4%;background:#b39af5"></b></div><em>4%</em></td></tr><tr><td><span class="tier extremely-rare">Extremely rare</span></td><td class="bar"><div class="meter"><b style="width:1%;background:#f0c77c"></b></div><em>1%</em></td></tr>
+</tbody>
+</table>
+<p class="small">These percentages are starting targets for world generation, not a guarantee that every asteroid field has exactly this distribution.</p>
+</section>
+
+<section id="composition">
+<h2>3. Random mineral composition for each asteroid</h2>
+<p>This feature could make the mining system stand out. Two asteroids can both be Ferrite Ore but have different mineral compositions. One might be mostly iron, while another has a better nickel or chromium concentration. The ore name tells the player what kind of material they found; the composition tells them whether that particular deposit is worth their time.</p>
+<p>Each ore is defined by a guaranteed primary mineral, possible secondary minerals, possible trace minerals, and a minimum and maximum percentage for each. The generated percentages add up to 100%.</p>
+<h3>Which would you mine?</h3><p>Three Ferrite asteroids, one trip. Pick one to see what 1,000 units are worth at mid-band prices and 85% recovery.</p><figure><span class="key" style="--c:#c8785a">Iron</span><span class="key" style="--c:#a9b87c">Nickel</span><span class="key" style="--c:#7fb4c4">Chromium</span><span class="key" style="--c:#6d86d6">Cobalt</span><div class="rocks"><details name="rock"><summary><b>Asteroid A</b><div class="stack"><i style="width:64.0%;background:#c8785a" title="Iron 64"></i><i style="width:23.0%;background:#a9b87c" title="Nickel 23"></i><i style="width:11.0%;background:#7fb4c4" title="Chromium 11"></i><i style="width:2.0%;background:#6d86d6" title="Cobalt 2"></i></div><small>64 / 23 / 11 / 2%</small><span>Mine this one</span></summary><p>About 48,800 CR. A solid, average deposit with plenty of iron.</p></details><details name="rock"><summary><b>Asteroid B</b><div class="stack"><i style="width:55.0%;background:#c8785a" title="Iron 55"></i><i style="width:28.0%;background:#a9b87c" title="Nickel 28"></i><i style="width:15.0%;background:#7fb4c4" title="Chromium 15"></i><i style="width:2.0%;background:#6d86d6" title="Cobalt 2"></i></div><small>55 / 28 / 15 / 2%</small><span>Mine this one</span></summary><p>About 52,900 CR, the best of the three. Nickel and chromium beat extra iron.</p></details><details name="rock"><summary><b>Asteroid C</b><div class="stack"><i style="width:70.0%;background:#c8785a" title="Iron 70"></i><i style="width:16.0%;background:#a9b87c" title="Nickel 16"></i><i style="width:12.0%;background:#7fb4c4" title="Chromium 12"></i><i style="width:2.0%;background:#6d86d6" title="Cobalt 2"></i></div><small>70 / 16 / 12 / 2%</small><span>Mine this one</span></summary><p>About 48,400 CR. The most iron, but the lowest value.</p></details></div></figure>
+<p>All three carry the same 2% cobalt, so nickel and chromium decide it. That is why scanning pays off.</p>
+<h3>How generation works</h3>
+<ul>
+<li>Generate the composition once when the asteroid is created.</li>
+<li>Draw from the ore type's allowed mineral pool and percentage ranges.</li>
+<li>Normalise the generated values so the final composition totals 100%.</li>
+<li>Save the result with the asteroid's server-side data or deterministic generation seed.</li>
+<li>Keep that composition fixed for the asteroid's lifetime, so scanning it again cannot reroll its contents.</li>
+</ul>
+<div class="note"><strong>Important for multiplayer:</strong> The client does not decide an asteroid's composition or reward. The server generates and stores the composition, then tells the client what the scanner is allowed to reveal. This prevents players from rerolling deposits by reconnecting or manipulating client requests.</div>
+<h3>Ore quality grades</h3>
+<p>A quality grade compares a deposit’s estimated recoverable value with the average for that ore, using fixed reference prices so market swings don’t change grades. It comes from the actual composition and is never rolled separately.</p><table><thead><tr><th>Grade</th><th>Value compared with ore average</th></tr></thead><tbody><tr><td><span class="tier grade-standard">Standard</span></td><td>Below 105%</td></tr><tr><td><span class="tier grade-high">High Grade</span></td><td>105% to under 115%</td></tr><tr><td><span class="tier grade-premium">Premium</span></td><td>115% to under 130%</td></tr><tr><td><span class="tier grade-pristine">Pristine</span></td><td>130% or more</td></tr></tbody></table><p>Taking Asteroid A as the average Ferrite, B scores about 109%: High Grade.</p>
+</section>
+
+<section id="scanning">
+<h2>4. Scanning and finding good deposits</h2>
+<p>Scanning should be a useful step before mining, not just a button that reveals the ore's name. It lets players decide whether a deposit deserves their time and cargo capacity.</p>
+<table>
+<thead><tr><th>Scanner level</th><th>Information revealed</th></tr></thead>
+<tbody>
+<tr><td>Basic scanner<div class="pips"><b></b><i></i><i></i><i></i></div></td><td>Ore type, rarity and rough deposit size</td></tr>
+<tr><td>Improved scanner<div class="pips"><b></b><b></b><i></i><i></i></div></td><td>Approximate mineral composition and quality grade</td></tr>
+<tr><td>Advanced scanner<div class="pips"><b></b><b></b><b></b><i></i></div></td><td>More accurate percentages, trace minerals and reserve estimate</td></tr>
+<tr><td>Specialised scanner<div class="pips"><b></b><b></b><b></b><b></b></div></td><td>Mining barges only: lists all ores in range with combined yield, built for AFK mining</td></tr>
+</tbody>
+</table>
+<p>Newer players make decisions with incomplete information. Better scanners make prospecting more reliable without making rare resources guaranteed. The scanner reveals what is there; it does not improve the deposit.</p>
+<p>Asteroid fields also have different resource profiles. Safer, beginner areas mostly contain common ores. More remote or dangerous regions can contain uncommon and rare deposits. This gives players a reason to travel further as their ships improve. With fewer upgrade tiers, two scanner levels are enough to start.</p>
+<h3>Scanner screen mockups</h3><p>The first three screens read Asteroid B. Values are illustrative.</p><div class="scans"><figure class="scan"><figcaption><b>Basic scanner</b><span>Level 1</span></figcaption><div class="sb"><svg viewBox="0 0 100 100" role="img" aria-label="Radar view, 2 km range"><g fill="none" stroke="#2c5a70"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M50 4V96M4 50H96"/></g><rect x="62" y="30" width="7" height="7" fill="#242AFF"/><path class="sweep" d="M50 50V4" stroke="#6fe0ff" stroke-width="2"/><text x="3" y="11">2 km</text></svg><div><div class="kv"><span>Ore</span><b>Ferrite</b></div><div class="kv"><span>Rarity</span><b>Common</b></div><div class="kv"><span>Size</span><b>Medium</b></div></div></div><p>Composition: not available</p><small>Rough, primitive recreation of the UI in my game.</small></figure><figure class="scan"><figcaption><b>Improved scanner</b><span>Level 2</span></figcaption><div class="sb"><svg viewBox="0 0 100 100" role="img" aria-label="Radar view, 4 km range"><g fill="none" stroke="#2c5a70"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M50 4V96M4 50H96"/></g><rect x="62" y="30" width="7" height="7" fill="#242AFF"/><path class="sweep" d="M50 50V4" stroke="#6fe0ff" stroke-width="2"/><text x="3" y="11">4 km</text></svg><div><div class="kv"><span>Ore</span><b>Ferrite</b></div><div class="kv"><span>Rarity</span><b>Common</b></div><div class="sl"><span>Iron</span><i><b style="width:55%;background:#c8785a"></b></i><em>~55%</em></div><div class="sl"><span>Nickel</span><i><b style="width:30%;background:#a9b87c"></b></i><em>~30%</em></div><div class="sl"><span>Chromium</span><i><b style="width:15%;background:#7fb4c4"></b></i><em>~15%</em></div><div class="kv"><span>Grade</span><b>High Grade</b></div></div></div><p>Estimates only. Trace minerals hidden.</p><small>Rough, primitive recreation of the UI in my game.</small></figure><figure class="scan"><figcaption><b>Advanced scanner</b><span>Level 3</span></figcaption><div class="sb"><svg viewBox="0 0 100 100" role="img" aria-label="Radar view, 6 km range"><g fill="none" stroke="#2c5a70"><circle cx="50" cy="50" r="46"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="14"/><path d="M50 4V96M4 50H96"/></g><rect x="62" y="30" width="7" height="7" fill="#242AFF"/><path class="sweep" d="M50 50V4" stroke="#6fe0ff" stroke-width="2"/><text x="3" y="11">6 km</text></svg><div><div class="kv"><span>Ore</span><b>Ferrite</b></div><div class="kv"><span>Rarity</span><b>Common</b></div><div class="sl"><span>Iron</span><i><b style="width:55%;background:#c8785a"></b></i><em>55%</em></div><div class="sl"><span>Nickel</span><i><b style="width:28%;background:#a9b87c"></b></i><em>28%</em></div><div class="sl"><span>Chromium</span><i><b style="width:15%;background:#7fb4c4"></b></i><em>15%</em></div><div class="sl"><span>Cobalt</span><i><b style="width:2%;background:#6d86d6"></b></i><em>2%</em></div><div class="kv"><span>Grade</span><b>High Grade</b></div><div class="kv"><span>Reserve</span><b>≈1,200 units</b></div></div></div><p>Trace detected: cobalt 2%</p><small>Rough, primitive recreation of the UI in my game.</small></figure></div>
+<p>The Specialised scanner fits only end-progression mining barges. It lists every ore in range for long, mostly unattended mining runs. Select a row for its details.</p>
+<figure class="scan barge"><figcaption><b>Specialised scanner</b><span>Barges only, 12 km</span></figcaption>
+<div class="stat"><span><b>5</b> ores</span><span><b>3,230</b> u total</span><span><b>≈81</b> min</span><span><b>81%</b> hold after</span></div>
+<div class="stat">4 turrets on Ferrite, 10 u/min each</div><div class="list"><details name="ore" class="low"><summary><b>Ferrite</b><span>2.1 km</span><span>1,200 u</span></summary><p>High Grade. Iron 55%, Nickel 28%, Chromium 15%, Cobalt 2%. About 30 min to extract.</p></details><details name="ore" class="low"><summary><b>Ferrite</b><span>3.4 km</span><span>900 u</span></summary><p>Standard. Iron 70%, Nickel 16%, Chromium 12%, Cobalt 2%. About 22 min to extract.</p></details><details name="ore" class="low"><summary><b>Titanite</b><span>5.8 km</span><span>700 u</span></summary><p>Standard. Titanium 58%, Iron 30%, Vanadium 12%. About 18 min to extract.</p></details><details name="ore"><summary><b>Cobaltite</b><span>7.2 km</span><span>350 u</span></summary><p>Premium. Cobalt 48%, Nickel 34%, Copper 18%. About 9 min to extract.</p></details><details name="ore"><summary><b>Aetherite</b><span>9.4 km</span><span>80 u</span></summary><p>Standard. Aetherium 40%, Iridium 35%, Platinum 25%. About 2 min to extract.</p></details></div>
+<details class="mins"><summary>Minerals in scanned ore (units)</summary><div class="sl"><span>Iron</span><i><b style="width:100.0%;background:#7fb4c4"></b></i><em>1,500</em></div><div class="sl"><span>Nickel</span><i><b style="width:39.9%;background:#7fb4c4"></b></i><em>599</em></div><div class="sl"><span>Titanium</span><i><b style="width:27.1%;background:#7fb4c4"></b></i><em>406</em></div><div class="sl"><span>Chromium</span><i><b style="width:19.2%;background:#7fb4c4"></b></i><em>288</em></div><div class="sl"><span>Cobalt</span><i><b style="width:14.0%;background:#7fb4c4"></b></i><em>210</em></div><div class="sl"><span>Vanadium</span><i><b style="width:5.6%;background:#7fb4c4"></b></i><em>84</em></div><div class="sl"><span>Copper</span><i><b style="width:4.2%;background:#7fb4c4"></b></i><em>63</em></div><div class="sl"><span>Aetherium</span><i><b style="width:2.1%;background:#7fb4c4"></b></i><em>32</em></div><div class="sl"><span>Iridium</span><i><b style="width:1.9%;background:#7fb4c4"></b></i><em>28</em></div><div class="sl"><span>Platinum</span><i><b style="width:1.3%;background:#7fb4c4"></b></i><em>20</em></div></details>
+<label class="flt"><input type="checkbox"> Rare and above only</label><p>Queue: nearest first, within turret range.</p><small>Rough, primitive recreation of the UI in my game.</small></figure>
+</section>
+
+<section id="mining">
+<h2>5. Mining equipment and ship progression</h2>
+<p>The mining method should change as players progress. Starter ships keep the manual mining system from the original game plan, while larger ships can move to automated extraction turrets. These should feel like different classes of mining operation, not just the same tool with bigger numbers.</p>
+<h3><span class="tier common">Stage 1</span> : Starter ships: manual laser mining</h3>
+<p>Starter mining ships keep the original technique:</p>
+<ol>
+<li>Find and scan an asteroid.</li>
+<li>Use the mining laser to break it into smaller fragments.</li>
+<li>Use the tractor beam to pull those fragments into the ship.</li>
+<li>The collected ore is added to the ship's cargo hold.</li>
+</ol>
+<p>The mining laser and tractor beam have separate jobs. The laser breaks the asteroid; the tractor beam collects the resulting fragments. This gives the starter player an active mining task and makes the first upgrades noticeable.</p>
+<h3><span class="tier uncommon">Stage 2</span> : Industrial mining ships: automated extraction turrets</h3>
+<p>Intermediate and larger mining ships can equip mining turrets. These turrets work differently from the starter equipment: they directly extract ore from an asteroid using their laser beams. The asteroid does not need to be broken into fragments first, and there is no tractor-beam collection step. Extracted material goes straight into the ship's cargo hold.</p>
+<p>Players get a few ways to control them:</p>
+<ul>
+<li><strong>Manual target:</strong> The player selects one asteroid for the turrets to work on.</li>
+<li><strong>Priority targeting:</strong> The player chooses which ore types the turrets prioritise.</li>
+<li><strong>Area mining:</strong> Turrets automatically find and extract eligible asteroids within their operating range.</li>
+</ul>
+<p>Area mining should not instantly empty an entire asteroid field. Each turret has a real extraction rate, range, energy cost and number of targets it can handle. If there are more asteroids than the ship can process, it works through them at its normal rate.</p>
+<h3><span class="tier extremely-rare">Stage 3</span> : Late game: mining barges</h3>
+<p>Mining barges are large industrial ships built around sustained mining operations. They have very large cargo holds, multiple advanced mining turrets, better scanners, substantial power capacity and optional onboard refineries. A barge can mine several asteroids in range without the player having to aim at each one individually.</p>
+<p>Turret upgrades affect extraction rate, range, target acquisition time, energy use, heat and recovery efficiency. More mining power does not automatically mean better mineral recovery; these remain separate upgrade paths.</p>
+<h3>Mining upgrades</h3>
+<p>Manual mining ships can upgrade laser power, fragments produced, mining yield, heat, energy use and tractor-beam range or collection speed. Automated ships can upgrade turret output, number of simultaneous targets, targeting speed and extraction efficiency. Scanner upgrades stay a separate investment so that prospecting remains useful.</p>
+<div class="note"><strong>Observation:</strong> AFK area mining can out-earn active play. Keep manual or targeted mining worthwhile through better trace recovery or speed, and give unattended barges running costs or some risk.</div>
+</section>
+
+<section id="cargo">
+<h2>6. Cargo holds belong to the ship</h2>
+<p>Mined material goes into the cargo hold of the ship the player is currently using. Cargo does not automatically become a universal player inventory. If a player leaves one ship and takes another, the first ship keeps its cargo.</p>
+<p>For example, a mining ship might have 2,000 units of Ferrite Ore while a cargo ship has 500 units of Titanium. Switching between them does not merge their inventories. Players can dock at a station and deliberately transfer materials between ships or station storage.</p>
+<h3>Cargo information</h3>
+<ul>
+<li>Raw ore, refined minerals and manufactured components as separate categories.</li>
+<li>Current quantity and remaining cargo capacity.</li>
+<li>Estimated value, based on current market information.</li>
+<li>Ore composition and quality information where it has been scanned.</li>
+<li>Which ship or station currently stores each item.</li>
+</ul>
+<p>Cargo units (CU) can be used if a full mass-and-volume simulation would add too much complexity. Cargo upgrades can compete with other ship modules where appropriate. A player might choose a larger hold instead of extra defensive equipment or another utility module.</p>
+<div class="note">Cargo capacity remains relevant after refining. Refined minerals still occupy storage space, and a refinery does not make the contents of a ship disappear into an unlimited abstract inventory.</div>
+<h3>Volume per unit</h3><p>Every ore and mineral has a set volume per unit, and minerals take up far less space than raw ore.</p><table><thead><tr><th>Item</th><th>Example volume per unit</th></tr></thead><tbody><tr><td>Any raw ore</td><td>1.00 CU</td></tr><tr><td>Iron, Nickel, Chromium or Copper</td><td>0.40 CU</td></tr><tr><td>Titanium or Cobalt</td><td>0.35 CU</td></tr><tr><td>Iridium</td><td>0.25 CU</td></tr><tr><td>Aetherium</td><td>0.20 CU</td></tr></tbody></table>
+</section>
+
+<section id="refining">
+<h2>7. Refineries and processing</h2>
+<p>Raw ore is not a pile of pure minerals. It must be processed before it can be used in most manufacturing recipes. Players can take ore to a station refinery, or use an onboard refinery if their mining barge has one.</p>
+<h3>Station refining, step by step</h3>
+<ol>
+<li>Dock at a station and open its refinery.</li>
+<li>Select raw ore from the ship's cargo or station storage.</li>
+<li>Choose the quantity and processing method.</li>
+<li>The refinery processes the ore over time and charges a fee.</li>
+<li>Recovered minerals are placed into the appropriate storage.</li>
+</ol>
+<h3>Refinery grades</h3>
+<table>
+<thead><tr><th>Facility</th><th>Capability</th></tr></thead>
+<tbody>
+<tr><td>Basic refinery</td><td>Processes common and some uncommon ores.</td></tr>
+<tr><td>Advanced refinery</td><td>Processes rarer ores and improves separation and purification.</td></tr>
+<tr><td>Industrial refinery</td><td>Handles all ore types, high volumes and specialised processing.</td></tr>
+</tbody>
+</table>
+<h3>Onboard refinery versus station refinery</h3>
+<table class="ticks"><thead><tr><th>Service</th><th>Mining barge</th><th>Space station</th></tr></thead><tbody><tr><td>Basic ore processing</td><td class="yes">✓ Yes</td><td class="yes">✓ Yes</td></tr><tr><td>High processing speed</td><td class="part">◐ Limited</td><td class="yes">✓ Yes</td></tr><tr><td>Large capacity</td><td class="part">◐ Limited</td><td class="yes">✓ Yes</td></tr><tr><td>Advanced purification</td><td class="part">◐ Limited</td><td class="yes">✓ Yes</td></tr><tr><td>Specialised alloys and components</td><td class="part">◐ Limited</td><td class="yes">✓ Yes</td></tr><tr><td>Refine while mining</td><td class="yes">✓ Yes</td><td class="no">✕ No</td></tr><tr><td>Sell minerals</td><td class="no">✕ No</td><td class="yes">✓ Yes</td></tr></tbody></table><p class="small">Advanced purification and specialised components need a suitably equipped station.</p>
+<p>The onboard refinery is mainly a convenience. It lets a barge process some of its cargo while out mining, but it does not replace stations for high-volume or advanced industrial work. Selling remains tied to space stations.</p>
+<h3>Calculating recovery</h3>
+<p>The amount of a mineral recovered depends on how much of it was in the ore and the refinery's recovery efficiency. Keep this calculation transparent to the player.</p>
+<div class="formula">Recovered mineral = Ore quantity × Mineral concentration × Refining efficiency</div>
+<p>Example: 1,000 units of ore contain 60% iron. At 85% recovery, the refinery produces 510 units of iron:</p>
+<div class="formula">1,000 × 0.60 × 0.85 = 510 units of iron</div><figure><div class="row"><span>Ore mined</span><div class="meter"><b style="width:100%;background:var(--accent)"></b></div><em>1,000</em></div><div class="arrow">↓ 60% is iron</div><div class="row"><span>Iron in ore</span><div class="meter"><b style="width:60%;background:#c8785a"></b></div><em>600</em></div><div class="arrow">↓ 85% recovered, 90 lost as residue</div><div class="row"><span>Refined iron</span><div class="meter"><b style="width:51%;background:#c8785a"></b></div><em>510</em></div></figure>
+<p>The unrecovered portion becomes waste or residue. Better skills and refinery equipment can improve recovery, but they cannot produce a mineral that was not present in the original ore. For shorter play sessions, try instant refining at a higher fee.</p>
+<h3>Possible processing methods</h3>
+<ul>
+<li><strong>Standard separation:</strong> A balanced approach to recovering the minerals in an ore.</li>
+<li><strong>Selective separation:</strong> Prioritises one chosen mineral, potentially reducing recovery of other materials.</li>
+<li><strong>High-purity processing:</strong> Costs more and may take longer, but produces material suitable for recipes that require higher purity.</li>
+</ul>
+<h3>Refining aboard a barge to free up space</h3><p>While automated mining carries on, the player can walk to the onboard refinery and turn stored ore into minerals. The minerals take less room, so the barge can keep mining for longer.</p><figure><div class="row"><span>Raw ore</span><div class="meter"><b style="width:100%;background:var(--accent)"></b></div><small>1,000 CU</small></div><div class="row"><span>Refined</span><div class="meter"><b style="width:34%;background:var(--accent)"></b></div><small>About 340 CU</small></div></figure><p>Example: 1,000 units of Ferrite from Asteroid B, refined at 85% recovery, give 850 units of minerals. That frees about 660 CU, assuming the residue is ejected.</p>
+</section>
+
+<section id="skills">
+<h2>8. Player skills and progression</h2>
+<p>Player skills improve the efficiency of the whole process without replacing ship upgrades. A skilled player gets more out of their equipment, while a better ship still provides more capacity, range or throughput.</p>
+<table>
+<thead><tr><th>Skill branch</th><th>Possible benefits</th></tr></thead>
+<tbody>
+<tr><td>Mining Engineering</td><td>Mining laser output, turret extraction rate, mining range and equipment efficiency.</td></tr>
+<tr><td>Geological Surveying</td><td>Scanner accuracy, deposit detection and composition information.</td></tr>
+<tr><td>Metallurgy</td><td>Refining recovery, mineral separation and access to advanced processing methods.</td></tr>
+<tr><td>Industrial Engineering</td><td>Manufacturing efficiency, production capacity and component specialisation.</td></tr>
+</tbody>
+</table>
+<p>As an example, refining could start at 75% recovery at the first skill level and rise towards 90% at a high level. Exact values need testing. Keep a recovery ceiling below 100%, so refinery quality and equipment remain relevant.</p><figure><div class="row"><span>First level</span><div class="meter"><b style="width:75%;background:var(--accent)"></b></div><em>75%</em></div><div class="row"><span>High level</span><div class="meter"><b style="width:90%;background:var(--accent)"></b></div><em>90%</em></div></figure>
+<p>Skills offer specialisation and don’t force every player to max out every branch. Someone who mainly mines can invest in Mining Engineering and Surveying; someone who manufactures can focus on Metallurgy and Industrial Engineering.</p>
+</section>
+
+<section id="manufacturing">
+<h2>9. Give every mineral a reason to exist</h2>
+<p>Every material needs real uses. If a mineral is rare but has no useful recipe, players will only care about its sale price. If one mineral is required for nearly everything, it becomes the only resource worth collecting. The aim is to spread demand across different materials and different parts of the game.</p>
+<table>
+<thead><tr><th>Mineral</th><th>Example uses</th></tr></thead>
+<tbody>
+<tr><td>Iron</td><td>Basic hull frames, structural parts and machinery.</td></tr>
+<tr><td>Nickel</td><td>Structural alloys and durable components.</td></tr>
+<tr><td>Chromium</td><td>Armour plating and corrosion-resistant parts.</td></tr>
+<tr><td>Titanium</td><td>Lightweight hulls, armour and advanced ship frames.</td></tr>
+<tr><td>Copper</td><td>Wiring, electronics and power distribution.</td></tr>
+<tr><td>Cobalt</td><td>Advanced power cells and machinery.</td></tr>
+<tr><td>Iridium</td><td>Precision components and high-performance systems.</td></tr>
+<tr><td>Aetherium</td><td>Experimental propulsion and late-game equipment.</td></tr>
+</tbody>
+</table>
+<h3>Intermediate components</h3>
+<p>In most cases, ships should not consume raw minerals directly. Minerals can first be turned into components or alloys, which then go in ship and equipment recipes. This creates a useful manufacturing layer between mining and shipbuilding.</p>
+<table>
+<thead><tr><th>Component</th><th>Example recipe</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td>Titanium alloy</td><td class="bar">70 Titanium, 20 Iron, 10 Chromium<div class="stack"><i style="width:70.0%;background:#b9b4c9" title="Titanium 70"></i><i style="width:20.0%;background:#c8785a" title="Iron 20"></i><i style="width:10.0%;background:#7fb4c4" title="Chromium 10"></i></div></td><td>Ship frames and armour</td></tr>
+<tr><td>Advanced power cell</td><td class="bar">40 Copper, 20 Cobalt, 5 Iridium<div class="stack"><i style="width:61.5%;background:#d99a4e" title="Copper 40"></i><i style="width:30.8%;background:#6d86d6" title="Cobalt 20"></i><i style="width:7.7%;background:#d9d3bd" title="Iridium 5"></i></div></td><td>Power systems and advanced equipment</td></tr>
+<tr><td>High-density armour plate</td><td class="bar">50 Titanium, 35 Chromium, 15 Nickel<div class="stack"><i style="width:50.0%;background:#b9b4c9" title="Titanium 50"></i><i style="width:35.0%;background:#7fb4c4" title="Chromium 35"></i><i style="width:15.0%;background:#a9b87c" title="Nickel 15"></i></div></td><td>Ship armour</td></tr>
+<tr><td>Precision mining lens</td><td class="bar">25 Iridium, 30 Copper, 10 Cobalt<div class="stack"><i style="width:38.5%;background:#d9d3bd" title="Iridium 25"></i><i style="width:46.2%;background:#d99a4e" title="Copper 30"></i><i style="width:15.4%;background:#6d86d6" title="Cobalt 10"></i></div></td><td>Advanced mining turrets</td></tr>
+</tbody>
+</table>
+<p>These are sample recipes, not final costs; balance them against the wider economy. Weapons, armour, engines, shields, mining lasers, scanners, cargo modules and refinery equipment can all have material requirements. Mining should remain useful even when a player is not trying to buy another ship.</p>
+<h3>Buying a ship or manufacturing one</h3>
+<p>Every ship stays available for direct purchase with credits. Manufacturing is an alternative route, not a mandatory one. Buying gives the player the ship immediately at the listed price. Manufacturing requires the correct blueprint, materials, a suitable shipyard and production time.</p>
+<p>Manufacturing can be cheaper for players who mine and process their own resources, but should not become an unusually cheap shortcut. Keep the market value of the required materials, processing costs and manufacturing fees reasonably close to the direct purchase price. Players save money by supplying materials themselves, rather than relying on a recipe that turns a small amount of cheap ore into an expensive ship. Two or three components are plenty before building a longer recipe tree.</p>
+<div class="note"><strong>Observation:</strong> Ship prices are fixed while material prices move. If materials get cheap enough, building and reselling could print credits, so check resale values against price floors.</div>
+</section>
+
+<section id="market">
+<h2>10. Player-controlled commodity market</h2>
+<p>The market works more like a simplified stock exchange than a fixed-price vendor. Players can place buy and sell orders for raw ores, refined minerals and manufactured components. Other players can fill those orders. Prices move as supply and demand change.</p>
+<p>Each commodity also has a fixed minimum and maximum permitted price. This keeps prices within a known range and makes extreme manipulation harder, but price limits alone are not enough to prevent duplication exploits.</p>
+<h3>Information on each market listing</h3>
+<ul>
+<li>Current trading price and recent price movement.</li>
+<li>Minimum and maximum allowed price.</li>
+<li>Available buy and sell orders.</li>
+<li>Trading volume and general supply and demand.</li>
+<li>Price history so players can spot trends.</li>
+</ul>
+<h3>Illustrative price bands</h3>
+<figure><div class="row"><span>Iron</span><div class="meter"><b style="margin-left:0.0%;width:15.6%;background:#c8785a"></b></div><small>10 → 35 CR</small></div><div class="row"><span>Nickel</span><div class="meter"><b style="margin-left:8.7%;width:14.7%;background:#a9b87c"></b></div><small>20 → 65 CR</small></div><div class="row"><span>Copper</span><div class="meter"><b style="margin-left:11.4%;width:16.0%;background:#d99a4e"></b></div><small>25 → 90 CR</small></div><div class="row"><span>Chromium</span><div class="meter"><b style="margin-left:22.4%;width:13.7%;background:#7fb4c4"></b></div><small>60 → 180 CR</small></div><div class="row"><span>Titanium</span><div class="meter"><b style="margin-left:40.2%;width:14.5%;background:#b9b4c9"></b></div><small>250 → 800 CR</small></div><div class="row"><span>Cobalt</span><div class="meter"><b style="margin-left:48.9%;width:13.7%;background:#6d86d6"></b></div><small>500 → 1,500 CR</small></div><div class="row"><span>Iridium</span><div class="meter"><b style="margin-left:66.2%;width:15.6%;background:#d9d3bd"></b></div><small>2,000 → 7,000 CR</small></div><div class="row"><span>Aetherium</span><div class="meter"><b style="margin-left:83.5%;width:16.5%;background:#b58be0"></b></div><small>8,000 → 30,000 CR</small></div><p class="small">Bars run from minimum to maximum price on a logarithmic scale (10 to 30,000 CR).</p></figure>
+<p>These are example ranges only. Balance actual prices against how quickly players can mine each mineral and what ships and equipment cost to manufacture.</p>
+<h3>How prices move</h3>
+<p>If many players sell Titanium, supply rises and its price tends to fall. If a lot of players buy it for ship construction, demand rises and its price tends to increase. A large faction shipbuilding project or an industrial shortage could temporarily increase demand for particular materials.</p>
+<p>A simple price update can consider supply, demand and recent trading volume, then clamp the result between the item's minimum and maximum price. Prices can also slowly drift back towards a base value over time, so a short-lived event does not leave a commodity permanently stuck at one extreme.</p>
+<h3>Preventing duplication and market abuse</h3>
+<p>Price floors and ceilings are useful economic limits, but they do not stop a duplicated stack of ore from being sold repeatedly. The actual protection belongs in the inventory and transaction systems.</p>
+<ul>
+<li><strong>Server-authoritative inventory:</strong> The server verifies ownership and quantity before any trade.</li>
+<li><strong>Atomic transactions:</strong> Item removal and credit transfer succeed together, or neither happens.</li>
+<li><strong>Unique transaction records:</strong> Each order fill has an identifier so it cannot be processed twice.</li>
+<li><strong>Transaction logs:</strong> Record the buyer, seller, item, quantity, price and time.</li>
+<li><strong>Order validation:</strong> Reject invalid quantities, prices outside the allowed band and orders for items the player does not own.</li>
+<li><strong>Rate limits and sensible fees:</strong> These discourage spam and abusive trading, not as a substitute for proper validation.</li>
+</ul>
+<h3>NPC market activity</h3>
+<p>NPC organisations can place a limited number of buy and sell orders. This gives the market some liquidity when there are not many players online. NPC demand can be tied to station production: a shipyard that is building ships may buy the materials it needs. NPC activity can support the player market, not drown it out or guarantee unlimited sales at the best possible price. A single-player game can swap player orders for NPC demand.</p>
+<div class="note"><strong>Observation:</strong> Barge-scale mining will flood common minerals and pin them at their price floor. Recipes and station demand need to absorb that volume.</div>
+<h3>Example market screen</h3><figure class="scan" style="max-width:640px"><figcaption><b>Titanium</b><span>495 CR, last 14 days</span></figcaption><svg viewBox="0 0 400 248" role="img" aria-label="Titanium price rising from 420 to 640 CR, then settling near 495 CR"><path d="M45 170H385" stroke="#1d3b4a"/><text x="4" y="174">250</text><path d="M45 102H385" stroke="#1d3b4a"/><text x="4" y="106">500</text><path d="M45 20H385" stroke="#1d3b4a"/><text x="4" y="24">800</text><rect x="43" y="216" width="14" height="14" fill="#2c5a70"/><rect x="68" y="215" width="14" height="15" fill="#2c5a70"/><rect x="93" y="213" width="14" height="17" fill="#2c5a70"/><rect x="118" y="215" width="14" height="15" fill="#2c5a70"/><rect x="143" y="203" width="14" height="27" fill="#2c5a70"/><rect x="168" y="193" width="14" height="37" fill="#2c5a70"/><rect x="193" y="187" width="14" height="43" fill="#2c5a70"/><rect x="218" y="200" width="14" height="30" fill="#2c5a70"/><rect x="243" y="205" width="14" height="25" fill="#2c5a70"/><rect x="268" y="210" width="14" height="20" fill="#2c5a70"/><rect x="293" y="213" width="14" height="17" fill="#2c5a70"/><rect x="318" y="214" width="14" height="16" fill="#2c5a70"/><rect x="343" y="216" width="14" height="14" fill="#2c5a70"/><rect x="368" y="215" width="14" height="15" fill="#2c5a70"/><polyline class="draw wait-line" pathLength="1" points="50,124 75,120 100,113 125,115 150,99 175,79 200,64 225,72 250,85 275,96 300,102 325,100 350,105 375,103" fill="none" stroke="#242AFF" stroke-width="2.5"/><text x="140" y="34">Faction shipbuilding demand</text><text x="45" y="244">Day 1</text><text x="355" y="244">Day 14</text></svg><p>Line: price within the 250 to 800 CR band. Bars: relative trading volume.</p><small>Rough, primitive recreation of the UI in my game.</small></figure>
+<h3>NPC ore collection</h3><p>Station collectors can post standing orders for raw ore, so miners without a refinery still have a buyer.</p><ul><li><b>Mining guild:</b> takes common ores in bulk at a modest, steady price.</li><li><b>Shipyard:</b> wants Titanite for hull production and pays more while a build is running.</li><li><b>Research station:</b> accepts small lots of Aetherite or Void Crystal for a premium.</li></ul><p>Each order has a quantity limit and refresh time, and pays less than refining the ore yourself would usually earn.</p>
+</section>
+
+<section id="economy">
+<h2>11. Keeping the economy balanced</h2>
+<p>Base ore value on the minerals that can actually be recovered from it. A raw ore is generally worth less than the minerals it could produce after refining, because processing takes time, costs credits and loses some material.</p>
+<div class="formula">Estimated recoverable value = Σ (mineral quantity × mineral price × recovery efficiency) − estimated processing cost</div>
+<p>For example, if 1,000 units of ore contain 60% Iron, 25% Nickel and 15% Chromium, the refinery does not produce 1,000 units of each. It calculates the recoverable amount of each mineral separately using the relevant efficiency. The estimated value is then based on the market price of those recovered quantities.</p>
+<h3>Make progression expensive for the right reasons</h3>
+<p>Ship prices can be set so that moving from a starter miner to an industrial miner or barge feels like a real goal. The price can remain connected to the income available at that stage. A starter ship does not need hundreds of hours to afford its first meaningful upgrade, while an endgame barge can remain out of reach after a handful of easy trips.</p>
+<p>Also account for operating costs: fuel, repairs, equipment maintenance, refinery fees and production fees. Larger ships can have much better throughput, but they can cost more to operate and require valuable materials to build and maintain.</p>
+<h3>Contracts and station demand</h3>
+<p>Space stations offer optional supply contracts. These provide a predictable alternative to waiting for a player to buy a resource, and give players a specific reason to collect particular materials.</p>
+<table>
+<thead><tr><th>Example contract</th><th>Objective</th><th>Reward</th></tr></thead>
+<tbody>
+<tr><td>Iron supply</td><td>Deliver 5,000 units of Iron</td><td>Credits</td></tr>
+<tr><td>Titanium procurement</td><td>Deliver 1,000 units of Titanium</td><td>Higher credit reward</td></tr>
+<tr><td>Rare mineral survey</td><td>Find and report an Iridium deposit</td><td>Credits and survey reputation</td></tr>
+<tr><td>Industrial components</td><td>Deliver a batch of manufactured alloys</td><td>Credits and crafting progression</td></tr>
+</tbody>
+</table>
+
+<div class="note"><strong>Observation:</strong> Contracts and NPC buy orders create new credits. Balance them with sinks such as fees, fuel, repairs and upkeep, or prices and savings will inflate.</div>
+<h3>Mining quests</h3><p>Quests give a mining trip a purpose beyond selling. Reputation with a station unlocks larger and riskier jobs, and repeatable quests have a cooldown so they don’t become the only way to earn.</p><table><thead><tr><th>Quest</th><th>Task</th><th>Reward</th></tr></thead><tbody><tr><td>Starter run</td><td>Deliver 200 units of Ferrite</td><td>Credits and guild reputation</td></tr><tr><td>Survey first</td><td>Scan five asteroids and report a High Grade one</td><td>Credits and scanner discount</td></tr><tr><td>Purity order</td><td>Refine and deliver 300 units of Nickel</td><td>Credits and refinery fee waiver</td></tr><tr><td>Deep field</td><td>Recover 50 units of Cobaltite from a remote region</td><td>Higher pay and a blueprint chance</td></tr><tr><td>Fleet supply</td><td>Players jointly deliver 20,000 units of Iron</td><td>Shared reward by contribution</td></tr></tbody></table>
+</section>
+
+<section id="journey"><h2>12. A starter player’s first trips</h2>
+<p>One illustrative run: a 200-unit hold filled from a deposit like Asteroid A, refined at 75% recovery and sold at mid-band prices.</p>
+<table><thead><tr><th>Step</th><th>Result</th></tr></thead><tbody>
+<tr><td>Mine 200 units of Ferrite</td><td>128 iron, 46 nickel, 22 chromium, 4 cobalt in the ore</td></tr>
+<tr><td>Refine at 75%</td><td>96 iron, 34.5 nickel, 16.5 chromium, 3 cobalt</td></tr>
+<tr><td>Sell the minerals</td><td>About 8,600 CR</td></tr>
+<tr><td>Refinery fee (10%)</td><td>−860 CR</td></tr>
+<tr><td>Fuel and repairs</td><td>−740 CR</td></tr>
+<tr><td><b>Profit per trip</b></td><td><b>About 7,000 CR</b></td></tr></tbody></table>
+<figure><div class="row"><span>Sales</span><div class="meter"><b style="margin-left:0.0%;width:100.0%;background:#83c9b1"></b></div><small>8,600 CR</small></div><div class="row"><span>Refinery fee</span><div class="meter"><b style="margin-left:90.0%;width:10.0%;background:#c8785a"></b></div><small>−860 CR</small></div><div class="row"><span>Fuel, repairs</span><div class="meter"><b style="margin-left:81.4%;width:8.6%;background:#c8785a"></b></div><small>−740 CR</small></div><div class="row"><span>Profit</span><div class="meter"><b style="margin-left:0.0%;width:81.4%;background:#242AFF"></b></div><small>≈7,000 CR</small></div></figure><p>A first laser upgrade at 35,000 CR takes five trips, or about an hour at 12 minutes each.</p>
+<div class="row"><span>Trip 5 of 5</span><div class="meter"><b style="width:100%"></b></div><small>35,000 CR</small></div>
+</section>
+<section id="calculator"><h2>13. Try a Ferrite deposit</h2>
+<p>Move the sliders to test a composition, recovery rate and prices. Iron fills whatever the other three leave.</p>
+<p><button data-p="23,11,2">Asteroid A</button> <button data-p="28,15,2">Asteroid B</button> <button data-p="16,12,2">Asteroid C</button></p>
+<div id="calc"></div><div class="result" aria-live="polite"></div></section>
+<section id="extras">
+<h2>14. Extra features that fit the system</h2>
+<h3>Different asteroid regions</h3>
+<p>Regions have different resource profiles and risk levels. Beginner areas can have common ores and short trips to stations. More remote asteroid fields can contain rare deposits, but require better ships, more fuel and more careful planning. This connects exploration and ship progression naturally.</p>
+<h3>Depleting deposits</h3>
+<p>Individual asteroids have finite reserves. Once mined out, they disappear or become inactive. New deposits can spawn over time through controlled world generation. This stops one location from providing infinite resources while avoiding a permanently empty map.</p>
+<h3>Station specialisation</h3>
+<p>Not every station offers every service. A mining outpost could buy raw ore and offer basic refining. An industrial station could have advanced refineries and manufacturing. A research station could process unusual minerals. A shipyard could build ships and modules. A trading hub could offer better market access and storage.</p>
+<h3>Economic events</h3>
+<p>Occasional server-wide events change what is in demand. A faction building a fleet might need Titanium and power components. A station expansion might need Iron and Copper. A research project might temporarily buy Aetherium. These events give players a reason to check the market and change what they mine.</p>
+<h3>Player-owned industry as a later feature</h3>
+<p>Once the basic economy works, Players or organisations could own warehouses, refineries and manufacturing facilities. They could build a supply chain by collecting ore, storing it, processing it and selling finished components. This is a substantial feature and can come after the core mining and market systems are stable.</p>
+<div class="note"><strong>Observation:</strong> One barge can strip a field and leave little for new players. Keep beginner fields separate, or set respawn rates by region.</div>
+</section>
+
+<aside class="open" id="open-problems"><h2>Fallacies I am still figuring out</h2><p class="fix">The solutions in grey are not yet implemented in my game, so they need testing before I can say for sure.</p><ul><li>Unattended area mining could out-earn active play.<span class="fix">Possible solution: Give unattended turrets a lower yield or higher running costs, and reward manual mining with bonus trace recovery.</span></li><li>Fixed ship prices and moving material prices could let players profit by building and reselling.<span class="fix">Possible solution: Set resale value below the cheapest likely build cost, so building only to resell never pays.</span></li><li>Barge-scale mining could push common minerals down to their price floor.<span class="fix">Possible solution: Have station projects buy bulk common minerals, with demand rising as more barges are active.</span></li><li>Contracts and NPC buy orders add credits that need enough sinks to drain them.<span class="fix">Possible solution: Cap daily NPC spending and pair it with repair, fuel, docking and market fees.</span></li><li>One barge could strip a field and leave little for new players.<span class="fix">Possible solution: Keep barges out of beginner fields and respawn deposits according to how busy a region is.</span></li></ul></aside>
+<footer>Adapted from my game plan for CosmoMiner and shared as a public suggestion. Take what helps, change what doesn’t, and tune every number to your game. <br>Author: <span class="sig">8VertexDev</span><br>Reuse: the text and tables are dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer" style="color:#8fcfff">CC0 1.0</a>. Use and adapt them freely, no attribution required.</footer>
+</article>
+</div>
+</div>
+<script>
+const F=[['ni','Nickel %',0,35,23],['cr','Chromium %',0,20,11],['co','Cobalt %',0,8,2],['r','Recovery %',75,90,85],['p0','Iron price',10,35,22],['p1','Nickel price',20,65,42],['p2','Chromium price',60,180,120],['p3','Cobalt price',500,1500,1000]];
+const box=document.getElementById('calc'),out=document.querySelector('.result'),$=k=>document.getElementById(k);
+box.innerHTML=F.map(([k,n,a,b,v])=>`<label>${n}<input type="range" id="${k}" min="${a}" max="${b}" value="${v}"><output id="o${k}"></output></label>`).join('');
+function calc(){
+ F.forEach(([k])=>$('o'+k).textContent=$(k).value);
+ const n=+$('ni').value,c=+$('cr').value,o=+$('co').value,fe=100-n-c-o,P=[0,1,2,3].map(i=>+$('p'+i).value);
+ const val=(m,R=P)=>m.reduce((t,x,i)=>t+x*10*R[i],0),g=val([fe,n,c,o]),ref=[22,42,120,1000],q=val([fe,n,c,o],ref)/val([64,23,11,2],ref)*100;
+ const grade=q>=130?'Pristine':q>=115?'Premium':q>=105?'High Grade':'Standard';
+ const net=Math.round(g*$('r').value/100*.9);
+ out.innerHTML=`<strong>${net.toLocaleString()} CR</strong>per 1,000 ore after a 10% refinery fee. Iron ${fe}%. Grade: ${grade} (${Math.round(q)}% of average).`;
+}
+box.oninput=calc;
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{b.dataset.p.split(',').forEach((v,i)=>$(['ni','cr','co'][i]).value=v);calc()});
+calc();
+if('IntersectionObserver' in window){
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('wait');io.unobserve(e.target)}}));
+ document.querySelectorAll('.meter,.stack').forEach(el=>{el.classList.add('wait');io.observe(el)});
+}
+</script>
+<script>
+const rail=document.querySelector('.rail'),toggle=()=>rail.classList.toggle('show',scrollY>500);
+addEventListener('scroll',toggle,{passive:true});toggle();
+</script>
+<canvas id="stars" aria-hidden="true"></canvas><div id="progress" aria-hidden="true"></div>
+<script>
+(()=>{
+const c=document.getElementById('stars'),x=c.getContext('2d'),bar=document.getElementById('progress');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stars=Array.from({length:90},()=>({x:Math.random(),y:Math.random(),s:Math.random()<.1?3:1.5,v:.004+Math.random()*.012}));
+function draw(){
+ if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+ x.clearRect(0,0,c.width,c.height);
+ for(const p of stars){x.fillStyle=p.s>2?'#242AFF99':'#9fd2ff66';x.fillRect(p.x*c.width,p.y*c.height,p.s,p.s)}
+ 
+}
+draw();addEventListener('resize',draw);
+const prog=()=>bar.style.transform=`scaleX(${scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)})`;
+addEventListener('scroll',prog,{passive:true});prog();
+const lines=document.querySelectorAll('.draw');
+if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.querySelector('.draw').classList.remove('wait-line');io.unobserve(e.target)}}));lines.forEach(l=>io.observe(l.closest('svg')))}
+else lines.forEach(l=>l.classList.remove('wait-line'));
+})();
+</script>
+</body>
+</html>
